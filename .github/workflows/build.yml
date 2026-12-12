@@ -1,0 +1,52 @@
+name: Build My Explorer APKs
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Unpack ZIP if present
+        run: |
+          if [ -f "MyExplorer-GitHub.zip" ] && [ ! -f "settings.gradle.kts" ]; then
+            unzip -q -o MyExplorer-GitHub.zip -d .
+          fi
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK 36
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Setup Gradle 9.4.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 9.4.1
+
+      - name: Test and build APKs
+        run: gradle test assembleScopedDebug assembleFullDebug
+
+      - name: Upload Scoped Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MyExplorer-Scoped-Debug
+          path: app/build/outputs/apk/scoped/debug/*.apk
+
+      - name: Upload Full Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MyExplorer-Full-Debug
+          path: app/build/outputs/apk/full/debug/*.apk
+          
