@@ -1,4 +1,4 @@
-name: Build My Explorer APKs
+name: Build My Explorer Release APKs
 
 on:
   push:
@@ -35,17 +35,17 @@ jobs:
         with:
           gradle-version: 9.4.1
 
-      - name: Test and build APKs
-        run: gradle test assembleScopedDebug assembleFullDebug
+      - name: Test and build Release APKs (R8)
+        run: gradle test assembleScopedRelease assembleFullRelease
 
-      - name: Upload Scoped Debug APK
+      - name: Upload Scoped Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: MyExplorer-Scoped-Debug
-          path: app/build/outputs/apk/scoped/debug/*.apk
+          name: MyExplorer-Scoped-Release
+          path: app/build/outputs/apk/scoped/release/*.apk
 
-      - name: Upload Full Debug APK
+      - name: Upload Full Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: MyExplorer-Full-Debug
-          path: app/build/outputs/apk/full/debug/*.apk
+          name: MyExplorer-Full-Release
+          path: app/build/outputs/apk/full/release/*.apk
